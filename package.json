@@ -1,0 +1,21 @@
+{
+  "name": "christmas-village",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PlatformIO firmware for the Christmas Village (Arduino Uno)",
+  "scripts": {
+    "build": "pio run -e uno",
+    "rebuild": "pio run -e uno -t clean && pio run -e uno",
+    "upload": "pio run -e uno -t upload",
+    "flash": "pio run -e uno -t upload -t monitor",
+    "monitor": "pio device monitor",
+    "devices": "pio device list",
+    "size": "pio run -e uno -t size",
+    "clean": "pio run -e uno -t clean",
+    "check": "pio check -e uno",
+    "test": "pio test -e uno",
+    "update": "pio pkg update",
+    "config": "pio project config"
+  },
+  "packageManager": "pnpm@12.22.0"
+}
