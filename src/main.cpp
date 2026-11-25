@@ -8,8 +8,7 @@
 // Hardcoded song selection.
 //
 // Change SELECTED_SONG to SONG_ALL_STARS or SONG_NEVER_GONNA, then rebuild
-// and upload. "All Star" currently has lyric timings only, so its buzzer
-// melody is disabled.
+// and upload.
 // ---------------------------------------------------------------------------
 #define SONG_NEVER_GONNA 0
 #define SONG_ALL_STARS 1
@@ -20,8 +19,9 @@
 
 #if SELECTED_SONG == SONG_ALL_STARS
 #include "lyrics_all_stars.h"
+#include "melody_all_stars.h"
 #define SONG_START_MS LYRICS_FIRST_MS
-#define SONG_HAS_MELODY 0
+#define SONG_HAS_MELODY 1
 #else
 #include "lyrics.h"
 #include "melody.h"
@@ -333,7 +333,7 @@ void setup()
     Serial.begin(9600);
 
 #if SELECTED_SONG == SONG_ALL_STARS
-    Serial.println(F("Song: All Star (buzzer disabled)"));
+    Serial.println(F("Song: All Star (buzzer melody enabled)"));
 #else
     Serial.println(F("Song: Never Gonna Give You Up"));
 #endif

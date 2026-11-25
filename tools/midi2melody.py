@@ -9,6 +9,9 @@ a PROGMEM note table for the Arduino.
 Usage:
     python3 tools/midi2melody.py lyrics.ttml song.mid include/melody.h \
         --channel 3 --transpose 12
+
+For MIDI files without embedded lyric events, pass --linear to map the
+selected channel's note span onto the TTML lyric span.
 """
 
 import argparse
@@ -179,7 +182,14 @@ def ttml_words(path):
                 continue
             text = clean_text("".join(span.itertext()))
             if text:
-                words.append((parse_ttml_time(begin), text))
+                end = span.get("end")
+                words.append(
+                    (
+                        parse_ttml_time(begin),
+                        text,
+                        parse_ttml_time(end) if end is not None else None,
+                    )
+                )
     return words
 
 
@@ -286,23 +296,54 @@ def main():
     parser.add_argument(
         "--transpose", type=int, default=12, help="semitones to transpose"
     )
+    parser.add_argument(
+        "--linear",
+        action="store_true",
+        help="linearly fit the selected channel when MIDI has no lyric events",
+    )
     args = parser.parse_args()
 
     _, _, _, lyric_chunks, raw_notes, ticks_to_seconds = parse_midi(args.midi)
     ttml = ttml_words(args.ttml)
     midi_words = midi_lyric_words(lyric_chunks, ticks_to_seconds)
-    if not ttml or not midi_words:
-        sys.exit("Missing TTML words or MIDI lyric events")
+    if not ttml:
+        sys.exit("No timed words found in TTML")
 
-    anchors = align_words(midi_words, ttml)
-    if len(anchors) < 10:
-        sys.exit("Could not align MIDI lyrics to TTML words")
-    warp = build_mapping(anchors)
+    selected_notes = [note for note in raw_notes if note[3] == args.channel]
+    if not selected_notes:
+        sys.exit(f"No notes found on MIDI channel {args.channel}")
+
+    if midi_words:
+        anchors = align_words(midi_words, ttml)
+        if len(anchors) < 10:
+            sys.exit("Could not align MIDI lyrics to TTML words")
+        warp = build_mapping(anchors)
+        alignment_description = (
+            f"Aligned {len(anchors)} MIDI lyric words to TTML words"
+        )
+    elif args.linear:
+        source_start = min(ticks_to_seconds(note[0]) for note in selected_notes)
+        source_end = max(ticks_to_seconds(note[1]) for note in selected_notes)
+        target_start = ttml[0][0]
+        target_end = max(
+            (word[2] if word[2] is not None else word[0]) for word in ttml
+        )
+        if source_end <= source_start:
+            sys.exit("Selected MIDI channel has no usable duration")
+        scale = (target_end - target_start) / (source_end - source_start)
+
+        def warp(time):
+            return target_start + (time - source_start) * scale
+
+        alignment_description = (
+            f"Linearly mapped channel {args.channel} "
+            f"({source_start:.2f}-{source_end:.2f}s) onto TTML span"
+        )
+    else:
+        sys.exit("MIDI has no lyric events; pass --linear to map by duration")
 
     notes = []
-    for start_tick, end_tick, pitch, channel in raw_notes:
-        if channel != args.channel:
-            continue
+    for start_tick, end_tick, pitch, _ in selected_notes:
         start = warp(ticks_to_seconds(start_tick))
         end = warp(ticks_to_seconds(end_tick))
         if end <= start:
@@ -363,7 +404,7 @@ def main():
         f"Wrote {len(notes)} notes ({notes[0][0] / 1000:.2f}s - "
         f"{last_end / 1000:.2f}s) to {args.output}"
     )
-    print(f"Aligned {len(anchors)} MIDI lyric words to TTML words")
+    print(alignment_description)
 
 
 if __name__ == "__main__":
