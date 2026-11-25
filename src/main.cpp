@@ -1,6 +1,10 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
+#include <ctype.h>
+#include <avr/pgmspace.h>
+
+#include "lyrics.h"
 
 // Character LCD size: change to 20, 4 for a 20x4 module.
 #define LCD_COLS 16
@@ -10,7 +14,24 @@
 #define LCD_ADDR_DEFAULT 0x27
 #define LCD_ADDR_ALT 0x3F
 
+// Start 20 seconds into the song (the first lyric begins at 19.733 s).
+#define SKIP_TO_MS 20000
+// Keep the last line on screen for a moment before restarting.
+#define LOOP_HOLD_MS 2000
+#define LOOP_END_MS (LYRICS_LAST_END_MS + LOOP_HOLD_MS)
+
 LiquidCrystal_I2C *lcd = nullptr;
+
+static uint32_t loopStartMs = 0;
+static uint8_t loadedLine = 0xFF;
+static uint8_t lineWordCount = 0;
+static const uint32_t *lineWordStarts = nullptr;
+static char lineText[LYRICS_MAX_TEXT + 1];
+static uint8_t wordRow[LYRICS_MAX_WORDS];
+static uint8_t wordCol[LYRICS_MAX_WORDS];
+static uint8_t lineRowCount = 0;
+static char display[LCD_ROWS][LCD_COLS];
+static char shown[LCD_ROWS][LCD_COLS];
 
 void printHex(uint8_t value)
 {
@@ -61,13 +82,183 @@ uint8_t findLcdAddress()
     return first;
 }
 
-void showSplash()
+// Character offset of a word in lineText (words are separated by one space).
+uint8_t wordOffset(uint8_t wordIndex)
 {
-    lcd->clear();
-    lcd->setCursor(0, 0);
-    lcd->print(F("Merry Christmas"));
-    lcd->setCursor(4, 1);
-    lcd->print(F("Village"));
+    uint8_t offset = 0;
+    for (uint8_t word = 0; word < wordIndex; word++)
+    {
+        while (lineText[offset] != '\0' && lineText[offset] != ' ')
+        {
+            offset++;
+        }
+        while (lineText[offset] == ' ')
+        {
+            offset++;
+        }
+    }
+    return offset;
+}
+
+uint8_t wordLength(uint8_t wordIndex)
+{
+    uint8_t start = wordOffset(wordIndex);
+    uint8_t end = start;
+    while (lineText[end] != '\0' && lineText[end] != ' ')
+    {
+        end++;
+    }
+    return end - start;
+}
+
+// Word-wrap the current line into rows, remembering each word's position.
+void layoutLine()
+{
+    uint8_t row = 0;
+    uint8_t col = 0;
+
+    for (uint8_t word = 0; word < lineWordCount; word++)
+    {
+        uint8_t length = wordLength(word);
+        if (col > 0 && col + 1 + length > LCD_COLS)
+        {
+            row++;
+            col = 0;
+        }
+        if (col > 0)
+        {
+            col++;
+        }
+
+        wordRow[word] = row;
+        wordCol[word] = col;
+        col += length;
+    }
+
+    lineRowCount = (lineWordCount > 0) ? wordRow[lineWordCount - 1] + 1 : 0;
+}
+
+void buildDisplay(uint8_t topRow, int16_t highlightedWord)
+{
+    memset(display, ' ', sizeof(display));
+
+    for (uint8_t word = 0; word < lineWordCount; word++)
+    {
+        int16_t row = (int16_t)wordRow[word] - topRow;
+        if (row < 0 || row >= LCD_ROWS)
+        {
+            continue;
+        }
+
+        uint8_t offset = wordOffset(word);
+        uint8_t length = wordLength(word);
+        uint8_t col = wordCol[word];
+        for (uint8_t i = 0; i < length && col + i < LCD_COLS; i++)
+        {
+            char c = lineText[offset + i];
+            if ((int16_t)word == highlightedWord)
+            {
+                c = toupper((unsigned char)c);
+            }
+            display[row][col + i] = c;
+        }
+    }
+}
+
+void drawDisplay()
+{
+    if (memcmp(display, shown, sizeof(display)) == 0)
+    {
+        return;
+    }
+
+    for (uint8_t row = 0; row < LCD_ROWS; row++)
+    {
+        lcd->setCursor(0, row);
+        for (uint8_t col = 0; col < LCD_COLS; col++)
+        {
+            lcd->write((uint8_t)display[row][col]);
+        }
+    }
+    memcpy(shown, display, sizeof(display));
+}
+
+// Write the current word in uppercase as a karaoke-style highlight.
+void displayLyrics(uint32_t songMs)
+{
+    int8_t lineIndex = -1;
+    for (uint8_t i = 0; i < LYRICS_COUNT; i++)
+    {
+        if (songMs >= pgm_read_dword(&LYRICS[i].begin))
+        {
+            lineIndex = i;
+        }
+        else
+        {
+            break;
+        }
+    }
+    if (lineIndex < 0)
+    {
+        return;
+    }
+
+    const LyricLine *line = &LYRICS[lineIndex];
+    uint32_t lineEnd = pgm_read_dword(&line->end);
+
+    if (lineIndex != loadedLine)
+    {
+        const char *text = reinterpret_cast<const char *>(pgm_read_word(&line->text));
+        strncpy_P(lineText, text, LYRICS_MAX_TEXT);
+        lineText[LYRICS_MAX_TEXT] = '\0';
+        lineWordStarts = reinterpret_cast<const uint32_t *>(pgm_read_word(&line->wordStarts));
+        lineWordCount = pgm_read_byte(&line->wordCount);
+        layoutLine();
+        loadedLine = lineIndex;
+    }
+
+    uint32_t firstWordStart = pgm_read_dword(&lineWordStarts[0]);
+
+    // Last word that has started, as long as the line is still active.
+    int16_t currentWord = -1;
+    if (songMs <= lineEnd)
+    {
+        for (uint8_t i = 0; i < lineWordCount; i++)
+        {
+            if (songMs >= pgm_read_dword(&lineWordStarts[i]))
+            {
+                currentWord = i;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+
+    // Scroll the two-row viewport so the current word stays visible.
+    uint8_t focusRow;
+    if (songMs < firstWordStart)
+    {
+        focusRow = 0;
+    }
+    else if (currentWord >= 0)
+    {
+        focusRow = wordRow[currentWord];
+    }
+    else
+    {
+        focusRow = lineRowCount - 1;
+    }
+
+    uint8_t topRow = (focusRow > 0) ? focusRow - 1 : 0;
+    if (topRow + LCD_ROWS > lineRowCount)
+    {
+        topRow = (lineRowCount > LCD_ROWS) ? lineRowCount - LCD_ROWS : 0;
+    }
+
+    buildDisplay(topRow, currentWord);
+    drawDisplay();
 }
 
 void setup()
@@ -90,13 +281,36 @@ void setup()
     lcd = new LiquidCrystal_I2C(address, LCD_COLS, LCD_ROWS);
     lcd->init();
     lcd->backlight();
-    showSplash();
+    lcd->clear();
 
     Serial.print(F("LCD ready at 0x"));
     printHex(address);
     Serial.println();
+
+    loopStartMs = millis();
 }
 
 void loop()
 {
+    uint32_t now = millis();
+    uint32_t songMs = SKIP_TO_MS + (now - loopStartMs);
+
+    if (songMs >= LOOP_END_MS)
+    {
+        loopStartMs = now;
+        songMs = SKIP_TO_MS;
+    }
+
+    if (lcd != nullptr)
+    {
+        displayLyrics(songMs);
+    }
+
+    static uint32_t lastBlink = 0;
+    if (now - lastBlink >= 100)
+    {
+        lastBlink = now;
+    }
+
+    delay(5);
 }
