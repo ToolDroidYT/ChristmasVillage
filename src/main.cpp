@@ -4,8 +4,31 @@
 #include <ctype.h>
 #include <avr/pgmspace.h>
 
+// ---------------------------------------------------------------------------
+// Hardcoded song selection.
+//
+// Change SELECTED_SONG to SONG_ALL_STARS or SONG_NEVER_GONNA, then rebuild
+// and upload. "All Star" currently has lyric timings only, so its buzzer
+// melody is disabled.
+// ---------------------------------------------------------------------------
+#define SONG_NEVER_GONNA 0
+#define SONG_ALL_STARS 1
+
+#ifndef SELECTED_SONG
+#define SELECTED_SONG SONG_ALL_STARS
+#endif
+
+#if SELECTED_SONG == SONG_ALL_STARS
+#include "lyrics_all_stars.h"
+#define SONG_START_MS LYRICS_FIRST_MS
+#define SONG_HAS_MELODY 0
+#else
 #include "lyrics.h"
 #include "melody.h"
+// "Never Gonna Give You Up": start 20 s in, at the first lyric (19.733 s).
+#define SONG_START_MS 20000
+#define SONG_HAS_MELODY 1
+#endif
 
 // Passive buzzer: connect the other terminal to GND.
 #define PIN_BUZZER 8
@@ -18,8 +41,6 @@
 #define LCD_ADDR_DEFAULT 0x27
 #define LCD_ADDR_ALT 0x3F
 
-// Start 20 seconds into the song (the first lyric begins at 19.733 s).
-#define SKIP_TO_MS 20000
 // Keep the last line on screen for a moment before restarting.
 #define LOOP_HOLD_MS 2000
 #define LOOP_END_MS (LYRICS_LAST_END_MS + LOOP_HOLD_MS)
@@ -36,7 +57,9 @@ static uint8_t wordCol[LYRICS_MAX_WORDS];
 static uint8_t lineRowCount = 0;
 static char display[LCD_ROWS][LCD_COLS];
 static char shown[LCD_ROWS][LCD_COLS];
+#if SONG_HAS_MELODY
 static int16_t activeMelodyNote = -1;
+#endif
 
 void printHex(uint8_t value)
 {
@@ -266,6 +289,7 @@ void displayLyrics(uint32_t songMs)
     drawDisplay();
 }
 
+#if SONG_HAS_MELODY
 // Play the monophonic melody note for the current song time.
 void updateBuzzer(uint32_t songMs)
 {
@@ -302,12 +326,22 @@ void updateBuzzer(uint32_t songMs)
     }
     activeMelodyNote = active;
 }
+#endif
 
 void setup()
 {
     Serial.begin(9600);
+
+#if SELECTED_SONG == SONG_ALL_STARS
+    Serial.println(F("Song: All Star (buzzer disabled)"));
+#else
+    Serial.println(F("Song: Never Gonna Give You Up"));
+#endif
+
+#if SONG_HAS_MELODY
     pinMode(PIN_BUZZER, OUTPUT);
     noTone(PIN_BUZZER);
+#endif
 
     Wire.begin();
     uint8_t address = findLcdAddress();
@@ -337,19 +371,21 @@ void setup()
 void loop()
 {
     uint32_t now = millis();
-    uint32_t songMs = SKIP_TO_MS + (now - loopStartMs);
+    uint32_t songMs = SONG_START_MS + (now - loopStartMs);
 
     if (songMs >= LOOP_END_MS)
     {
         loopStartMs = now;
-        songMs = SKIP_TO_MS;
+        songMs = SONG_START_MS;
     }
 
     if (lcd != nullptr)
     {
         displayLyrics(songMs);
     }
+#if SONG_HAS_MELODY
     updateBuzzer(songMs);
+#endif
 
     static uint32_t lastBlink = 0;
     if (now - lastBlink >= 100)

@@ -57,14 +57,22 @@ def normalize_text(text):
 def span_separator(previous_span):
     """Return True when the text after previous_span separates two words.
 
-    Apple's word-timed TTML puts a literal space between words, but formats
-    an intra-word split (e.g. "feel" + "in'") on a new line. A newline-only
-    gap therefore means the spans belong to one visual word.
+    Word-timed TTML files split words into syllables in different ways:
+
+    * Apple's files put a literal space between words and a newline between
+      syllables of one word (e.g. "feel" + "in'").
+    * Other files put a space between words and nothing at all between the
+      syllables (e.g. "Some" + "bo" + "dy").
+
+    A gap containing only a newline, or no gap at all, means the spans belong
+    to one visual word.
     """
     if previous_span is None:
         return True
     tail = previous_span.tail or ""
-    return not (tail.startswith("\n") or tail.startswith("\r"))
+    if tail == "":
+        return False
+    return not (tail[0] == "\n" or tail[0] == "\r")
 
 
 def extract_lines(root):
