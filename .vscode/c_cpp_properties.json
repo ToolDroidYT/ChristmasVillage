@@ -1,31 +1,55 @@
+//
+// !!! WARNING !!! AUTO-GENERATED FILE!
+// PLEASE DO NOT MODIFY IT AND USE "platformio.ini":
+// https://docs.platformio.org/page/projectconf/section_env_build.html#build-flags
+//
 {
     "configurations": [
         {
-            "name": "PlatformIO (uno)",
+            "name": "PlatformIO",
             "includePath": [
-                "${workspaceFolder}/include",
-                "${workspaceFolder}/src",
-                "${env:HOME}/.platformio/packages/framework-arduino-avr/cores/arduino",
-                "${env:HOME}/.platformio/packages/framework-arduino-avr/variants/standard",
-                "${env:HOME}/.platformio/packages/toolchain-atmelavr/avr/include",
-                "${env:HOME}/.platformio/packages/toolchain-atmelavr/lib/gcc/avr/7.3.0/include",
-                "${env:HOME}/.platformio/packages/toolchain-atmelavr/lib/gcc/avr/7.3.0/include-fixed"
+                "/home/tooldroid/Files/VSCodeProjects/ChristmasVillage/include",
+                "/home/tooldroid/Files/VSCodeProjects/ChristmasVillage/src",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/cores/arduino",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/variants/standard",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/HID/src",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
+                "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/Wire/src",
+                ""
             ],
+            "browse": {
+                "limitSymbolsToIncludedHeaders": true,
+                "path": [
+                    "/home/tooldroid/Files/VSCodeProjects/ChristmasVillage/include",
+                    "/home/tooldroid/Files/VSCodeProjects/ChristmasVillage/src",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/cores/arduino",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/variants/standard",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/EEPROM/src",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/HID/src",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/SPI/src",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/SoftwareSerial/src",
+                    "/home/tooldroid/.platformio/packages/framework-arduino-avr/libraries/Wire/src",
+                    ""
+                ]
+            },
             "defines": [
-                "PLATFORMIO=50300",
+                "PLATFORMIO=60200",
                 "ARDUINO_AVR_UNO",
-                "ARDUINO_ARCH_AVR",
-                "ARDUINO=10805",
                 "F_CPU=16000000L",
-                "__AVR_ATmega328P__"
-            ],
-            "compilerPath": "${env:HOME}/.platformio/packages/toolchain-atmelavr/bin/avr-g++",
-            "compilerArgs": [
-                "-mmcu=atmega328p"
+                "ARDUINO_ARCH_AVR",
+                "ARDUINO=10808",
+                "__AVR_ATmega328P__",
+                ""
             ],
             "cStandard": "gnu11",
             "cppStandard": "gnu++11",
-            "intelliSenseMode": "linux-gcc-x64"
+            "compilerPath": "/home/tooldroid/.platformio/packages/toolchain-atmelavr/bin/avr-gcc",
+            "compilerArgs": [
+                "-mmcu=atmega328p",
+                ""
+            ]
         }
     ],
     "version": 4
