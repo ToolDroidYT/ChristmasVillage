@@ -5,6 +5,10 @@
 #include <avr/pgmspace.h>
 
 #include "lyrics.h"
+#include "melody.h"
+
+// Passive buzzer: connect the other terminal to GND.
+#define PIN_BUZZER 8
 
 // Character LCD size: change to 20, 4 for a 20x4 module.
 #define LCD_COLS 16
@@ -32,6 +36,7 @@ static uint8_t wordCol[LYRICS_MAX_WORDS];
 static uint8_t lineRowCount = 0;
 static char display[LCD_ROWS][LCD_COLS];
 static char shown[LCD_ROWS][LCD_COLS];
+static int16_t activeMelodyNote = -1;
 
 void printHex(uint8_t value)
 {
@@ -261,9 +266,48 @@ void displayLyrics(uint32_t songMs)
     drawDisplay();
 }
 
+// Play the monophonic melody note for the current song time.
+void updateBuzzer(uint32_t songMs)
+{
+    int16_t active = -1;
+
+    for (uint16_t i = 0; i < MELODY_NOTE_COUNT; i++)
+    {
+        uint32_t start = pgm_read_dword(&MELODY[i].start);
+        if (start > songMs)
+        {
+            break; // notes are sorted by start time
+        }
+
+        uint16_t duration = pgm_read_word(&MELODY[i].duration);
+        if (songMs < start + duration)
+        {
+            active = (int16_t)i;
+        }
+    }
+
+    if (active == activeMelodyNote)
+    {
+        return;
+    }
+
+    if (active >= 0)
+    {
+        uint16_t frequency = pgm_read_word(&MELODY[active].frequency);
+        tone(PIN_BUZZER, frequency);
+    }
+    else
+    {
+        noTone(PIN_BUZZER);
+    }
+    activeMelodyNote = active;
+}
+
 void setup()
 {
     Serial.begin(9600);
+    pinMode(PIN_BUZZER, OUTPUT);
+    noTone(PIN_BUZZER);
 
     Wire.begin();
     uint8_t address = findLcdAddress();
@@ -305,6 +349,7 @@ void loop()
     {
         displayLyrics(songMs);
     }
+    updateBuzzer(songMs);
 
     static uint32_t lastBlink = 0;
     if (now - lastBlink >= 100)
