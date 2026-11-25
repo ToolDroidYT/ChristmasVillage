@@ -1,17 +1,22 @@
+
 #include <Arduino.h>
 
-// Built-in LED on the Arduino Uno (D13).
-static const uint8_t LED_PIN = 13;
+#define PIN_LED_BLUE 13
+#define PIN_LED_RED 12
 
 void setup()
 {
-  pinMode(LED_PIN, OUTPUT);
+    Serial.begin(9600);
+    pinMode(PIN_LED_BLUE, OUTPUT);
+    pinMode(PIN_LED_RED, OUTPUT);
 }
 
 void loop()
 {
-  digitalWrite(LED_PIN, HIGH);
-  delay(1000);
-  digitalWrite(LED_PIN, LOW);
-  delay(1000);
+    digitalWrite(PIN_LED_BLUE, HIGH);
+    digitalWrite(PIN_LED_RED, LOW);
+    delay(100);
+    digitalWrite(PIN_LED_BLUE, LOW);
+    digitalWrite(PIN_LED_RED, HIGH);
+    delay(100);
 }
