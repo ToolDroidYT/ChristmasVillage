@@ -13,6 +13,8 @@
     "size": "pio run -e uno -t size",
     "clean": "pio run -e uno -t clean",
     "check": "pio check -e uno",
+    "format": "find src include -type f \\( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \\) -print0 | xargs -0 -r clang-format -i",
+    "format:check": "find src include -type f \\( -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \\) -print0 | xargs -0 -r clang-format --dry-run --Werror",
     "test": "pio test -e uno",
     "update": "pio pkg update",
     "config": "pio project config"

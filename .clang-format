@@ -1,0 +1,12 @@
+---
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++11
+IndentWidth: 4
+TabWidth: 4
+BreakBeforeBraces: Allman
+NamespaceIndentation: Inner
+PointerAlignment: Right
+ColumnLimit: 0
+IncludeBlocks: Preserve
+...

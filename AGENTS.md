@@ -2,7 +2,7 @@
 
 ## Project
 
-PlatformIO firmware for an Arduino Uno (ATmega328P, 16 MHz, 2 KB SRAM / 32 KB flash) using the Arduino framework. Entry point is `src/main.cpp`. `package.json` only wraps PlatformIO commands; there are no JS dependencies, so `pnpm install` is not part of the workflow.
+PlatformIO firmware for an Arduino Uno (ATmega328P, 16 MHz, 2 KB SRAM / 32 KB flash) using the Arduino framework. Entry point is `src/main.cpp`. `package.json` only wraps PlatformIO and clang-format commands; there are no JS dependencies, so `pnpm install` is not part of the workflow.
 
 ## Commands
 
@@ -14,6 +14,7 @@ Run from the repo root. PlatformIO Core (`pio`) must be installed.
 - Upload and monitor: `pnpm flash` — opens a blocking serial monitor at 9600 baud
 - Monitor only: `pnpm monitor`
 - Static analysis: `pio check -e uno` (or `pnpm check`); it currently reports only a low-severity warning inside the vendored `LiquidCrystal_I2C` library
+- Format: `pnpm format` runs `clang-format` in place over `src/` and `include/`; `pnpm format:check` verifies without writing. `clang-format` must be installed separately (it is not a library dependency).
 - Tests: none exist. `pio test -e uno` fails with "Nothing to build" and would upload test firmware to a connected board, so do not use it as a validation step.
 
 ## Conventions
