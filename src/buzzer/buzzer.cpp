@@ -3,7 +3,7 @@
 #include <avr/pgmspace.h>
 #include <string.h>
 
-#include "christmas_melodies.h"
+#include "buzzer/christmas_melodies.h"
 
 namespace
 {
