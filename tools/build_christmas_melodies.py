@@ -12,6 +12,8 @@ OUTPUT = ROOT / "include" / "christmas_melodies.h"
 SONGS = [
     ("Jingle Bells", "jingle-bells.mid", 0),
     ("We Wish You a Merry Christmas", "we-wish-you-a-merry-christmas.mid", 0),
+    ("Carol of the Bells", "carol-of-the-bells.mid", 0),
+    ("Deck the Halls", "deck-the-halls.mid", 0),
 ]
 
 
