@@ -3,8 +3,8 @@
 
 #pragma once
 
-#include <stdint.h>
 #include <avr/pgmspace.h>
+#include <stdint.h>
 
 #ifndef CHRISTMAS_MELODY_NOTE_DEFINED
 #define CHRISTMAS_MELODY_NOTE_DEFINED
