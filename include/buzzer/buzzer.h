@@ -6,5 +6,5 @@
 namespace Buzzer
 {
 void begin();
-void update(uint32_t now);
+void update(uint32_t now, bool enabled);
 } // namespace Buzzer

@@ -22,8 +22,14 @@ void ServoController::begin()
     lastStepMs = millis();
 }
 
-void ServoController::update(uint32_t now)
+void ServoController::update(uint32_t now, bool enabled)
 {
+    if (!enabled)
+    {
+        lastStepMs = now;
+        return;
+    }
+
     if (static_cast<uint32_t>(now - lastStepMs) < stepIntervalMs)
     {
         return;

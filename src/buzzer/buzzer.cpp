@@ -15,6 +15,8 @@ uint16_t noteIndex = 0;
 uint32_t noteDeadline = 0;
 bool noteActive = false;
 bool inNoteGap = false;
+bool paused = false;
+uint32_t pausedAt = 0;
 
 uint16_t currentSongNoteCount()
 {
@@ -60,8 +62,37 @@ void Buzzer::begin()
     noTone(buzzerPin);
 }
 
-void Buzzer::update(uint32_t now)
+void Buzzer::update(uint32_t now, bool enabled)
 {
+    if (!enabled)
+    {
+        if (!paused)
+        {
+            noTone(buzzerPin);
+            paused = true;
+            pausedAt = now;
+        }
+        return;
+    }
+
+    if (paused)
+    {
+        noteDeadline += now - pausedAt;
+        paused = false;
+
+        if (noteActive && !inNoteGap)
+        {
+            const ChristmasMelodyNote *notes = currentSongNotes();
+            ChristmasMelodyNote note;
+            memcpy_P(&note, &notes[noteIndex], sizeof(note));
+            if (note.frequency > 0)
+            {
+                tone(buzzerPin, note.frequency);
+            }
+        }
+        return;
+    }
+
     if (!noteActive)
     {
         startNote(now);
