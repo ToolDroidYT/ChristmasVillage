@@ -62,6 +62,8 @@ void startNote(uint32_t now)
     inNoteGap = false;
 }
 } // namespace
+//? Comment from dev: Lol. thank god you added a "// namespace" comment.
+//? Was gonna question why there's an extra closing brace.
 
 void Buzzer::begin()
 {
