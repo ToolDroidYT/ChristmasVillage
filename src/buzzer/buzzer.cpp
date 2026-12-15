@@ -9,6 +9,8 @@ namespace
 {
 // Connect the passive buzzer between this pin and GND.
 const uint8_t buzzerPin = 8;
+// Playback speed multiplier: 1.0 is the original tempo, 1.5 is 50% faster.
+const float playbackSpeedMultiplier = 1.75f;
 
 uint8_t songIndex = 0;
 uint16_t noteIndex = 0;
@@ -17,6 +19,11 @@ bool noteActive = false;
 bool inNoteGap = false;
 bool paused = false;
 uint32_t pausedAt = 0;
+
+uint16_t scaledDuration(uint16_t duration)
+{
+    return static_cast<uint16_t>(duration / playbackSpeedMultiplier);
+}
 
 uint16_t currentSongNoteCount()
 {
@@ -50,7 +57,7 @@ void startNote(uint32_t now)
         tone(buzzerPin, note.frequency);
     }
 
-    noteDeadline = now + note.duration;
+    noteDeadline = now + scaledDuration(note.duration);
     noteActive = true;
     inNoteGap = false;
 }
@@ -112,7 +119,7 @@ void Buzzer::update(uint32_t now, bool enabled)
         noTone(buzzerPin);
         if (note.gap > 0)
         {
-            noteDeadline += note.gap;
+            noteDeadline += scaledDuration(note.gap);
             inNoteGap = true;
             return;
         }
