@@ -5,6 +5,7 @@
 namespace
 {
 constexpr uint8_t pins[] = {10, 7, 6, 5};
+uint8_t outputMask = 0;
 constexpr uint32_t frameMs = 250;
 constexpr uint32_t steadyOnDurationMs = 4000;
 constexpr uint32_t chaseDurationMs = 15000;
@@ -32,6 +33,7 @@ Mode mode = Mode::SteadyOn;
 
 void setMask(uint8_t mask)
 {
+    outputMask = mask;
     for (uint8_t i = 0; i < sizeof(pins); ++i)
     {
         digitalWrite(pins[i], (mask & (1u << i)) ? HIGH : LOW);
@@ -106,6 +108,7 @@ void changeMode(uint32_t now)
 
 void Gazebo::begin()
 {
+    outputMask = 0;
     for (uint8_t pin : pins)
     {
         digitalWrite(pin, LOW);
@@ -136,7 +139,7 @@ void Gazebo::setPowerMask(uint8_t mask)
 
 uint8_t Gazebo::getPowerMask()
 {
-    return enabled ? currentMask() : 0;
+    return outputMask;
 }
 
 void Gazebo::update(uint32_t now)

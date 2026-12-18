@@ -48,32 +48,28 @@ uint16_t flickerMask(uint32_t elapsed)
     for (uint8_t led = 0; led < villageLedCount; ++led)
     {
         const uint8_t sequenceIndex = transitionTargetDark
-                                          ? static_cast<uint8_t>(villageLedCount - 1u - led)
-                                          : led;
+                                          ? led
+                                          : static_cast<uint8_t>(villageLedCount - 1u - led);
         const uint32_t startsAt = static_cast<uint32_t>(sequenceIndex) * ledStartSpacingMs;
-        uint8_t chance = 0;
+        const bool initiallyOn = (transitionInitialMask & (1u << led)) != 0;
+        uint8_t chance = initiallyOn ? 100 : 0;
 
-        if (transitionTargetDark)
+        // Preserve the captured output until this channel's turn. Reversals
+        // capture a fresh mask, so they never restart from all-on or all-off.
+        if (elapsed >= startsAt)
         {
-            if ((transitionInitialMask & (1u << led)) == 0 || elapsed < startsAt)
+            const uint32_t localElapsed = elapsed - startsAt;
+            const uint8_t progress = localElapsed >= ledFlickerRampMs
+                                         ? 100
+                                         : static_cast<uint8_t>(localElapsed * 100u / ledFlickerRampMs);
+            if (transitionTargetDark)
             {
-                continue;
+                chance = initiallyOn ? 100 : progress;
             }
-            const uint32_t fadeElapsed = elapsed - startsAt;
-            chance = fadeElapsed >= ledFlickerRampMs
-                         ? 0
-                         : static_cast<uint8_t>(100u - fadeElapsed * 100u / ledFlickerRampMs);
-        }
-        else
-        {
-            if (elapsed < startsAt)
+            else
             {
-                continue;
+                chance = initiallyOn ? static_cast<uint8_t>(100u - progress) : 0;
             }
-            const uint32_t fadeElapsed = elapsed - startsAt;
-            chance = fadeElapsed >= ledFlickerRampMs
-                         ? 100
-                         : static_cast<uint8_t>(fadeElapsed * 100u / ledFlickerRampMs);
         }
 
         if (random(100) < chance)
