@@ -77,7 +77,7 @@ House LEDs provide steady illumination, while the gazebo and tree cycle through 
 
 The complete source code is maintained in the GitHub repository rather than reproduced in this document.
 
-[https://github.com/ToolDroidYT/ChristmasVillage/tree/main/src](https://github.com/ToolDroidYT/ChristmasVillage/tree/main/src)
+[https://github.com/ToolDroidYT/ChristmasVillage](https://github.com/ToolDroidYT/ChristmasVillage)
 
 Firmware reference: the current `src/` files in this repository. Arduino C++ via PlatformIO, Uno target, 9600 baud serial monitor.
 
