@@ -9,10 +9,10 @@ constexpr uint8_t treePins[] = {4, 3, 2, A1, A2};
 
 constexpr bool animate = true; // false = all LEDs steady when dark
 constexpr uint32_t frameMs = 250;
-constexpr uint32_t steadyOnDurationMs = 10000;
-constexpr uint32_t spiralDurationMs = 10000;
-constexpr uint32_t alternatingColorsDurationMs = 10000;
-constexpr uint32_t randomPairsDurationMs = 10000;
+constexpr uint32_t steadyOnDurationMs = 4000;
+constexpr uint32_t spiralDurationMs = 15000;
+constexpr uint32_t alternatingColorsDurationMs = 6000;
+constexpr uint32_t randomPairsDurationMs = 6000;
 constexpr uint32_t spiralSlowFrameMs = 700;
 constexpr uint32_t spiralFastFrameMs = 120;
 constexpr uint32_t randomPairMs = 900;
