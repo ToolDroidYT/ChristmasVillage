@@ -85,8 +85,8 @@ void LcdDisplay::begin()
     }
     Serial.println(lcdAddress, HEX);
 
-    printPaddedLine(0, "Welcome to");
-    printPaddedLine(1, "Pussy Village!");
+    printPaddedLine(0, "X-Mas  [>_<]");
+    printPaddedLine(1, "Hamster Village!");
     lastDark = false;
     hasRendered = true;
 }
