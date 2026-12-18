@@ -12,11 +12,6 @@
 <radialGradient id="buzzer"><stop stop-color="#44525d"/><stop offset="1" stop-color="#202d35"/></radialGradient>
 </defs>
 <rect x="0" y="0" width="1940" height="1835" rx="0" fill="#f1f5f7" stroke="none" stroke-width="1"/>
-<text x="40" y="62" fill="#1c2b38" font-family="Arial, Liberation Sans, sans-serif" font-size="47" font-weight="700" text-anchor="start">HamsterVille</text>
-<text x="40" y="101" fill="#465969" font-family="Arial, Liberation Sans, sans-serif" font-size="29" font-weight="500" text-anchor="start">Arduino Uno R3  —  complete pictorial wiring</text>
-<text x="1900" y="59" fill="#25455a" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="end">26 LEDs  /  11 GPIO channels</text>
-<text x="1900" y="101" fill="#526675" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="400" text-anchor="end">Direct GPIO • Common ground • No shift register</text>
-<line x1="40" y1="123" x2="1900" y2="123" stroke="#c3d0d9" stroke-width="2" stroke-linecap="round"/>
 <rect x="124" y="590" width="310" height="270" rx="16" fill="#ffffff" stroke="#d4dfe5" stroke-width="2"/>
 <rect x="124" y="1188" width="310" height="255" rx="16" fill="#ffffff" stroke="#d4dfe5" stroke-width="2"/>
 <text x="142" y="624" fill="#3479ae" font-family="Arial, Liberation Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start">LIGHT SENSOR</text>
@@ -268,7 +263,6 @@
 <text x="700" y="752" fill="#f0fcfd" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="middle">ARDUINO</text>
 <text x="700" y="791" fill="#f0fcfd" font-family="Arial, Liberation Sans, sans-serif" font-size="35" font-weight="700" text-anchor="middle">UNO R3</text>
 <text x="700" y="825" fill="#ccedf0" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="400" text-anchor="middle">ATmega328P  •  5 V</text>
-<text x="700" y="1042" fill="#ccedf0" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="400" text-anchor="middle">D9 reserved (servo disabled)</text>
 <line x1="480" y1="445" x2="510" y2="445" stroke="#c03d3b" stroke-width="5.5" stroke-linecap="round"/>
 <circle cx="510" cy="445" r="5" fill="#c03d3b" stroke="#d9f0ee" stroke-width="1.2"/>
 <line x1="480" y1="480" x2="510" y2="480" stroke="#293d4a" stroke-width="5.5" stroke-linecap="round"/>
@@ -764,7 +758,4 @@
 <text x="1091" y="1795" fill="#405665" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" text-anchor="start">SCL</text>
 <path d="M1200 1790 h15 q10 -15 20 0 h15" fill="none" stroke="#405665" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1260" y="1795" fill="#405665" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" text-anchor="start">Wire crossing; no connection</text>
-<circle cx="1787" cy="1788" r="5.5" fill="#293d4a" stroke="none" stroke-width="1"/>
-<text x="1900" y="1795" fill="#405665" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="600" text-anchor="end">Junction</text>
-<text x="40" y="1824" fill="#405665" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="400" text-anchor="start">R1–R26: individual current-limiting resistors (values require physical verification). USB power shown; use 9 V only via the appropriate Uno power input.</text>
 </svg>
