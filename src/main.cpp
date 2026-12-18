@@ -23,7 +23,7 @@ void loop()
     const uint32_t now = millis();
     const bool dark = LightSensor::isDark(now);
     Buzzer::update(now, dark);
-    LcdDisplay::update(dark);
+    LcdDisplay::update(now, dark);
     Leds::update(now, dark);
     //? Servo currently disabled until further notice. (Notice 3 of 3)
     // ServoController::update(now, dark);

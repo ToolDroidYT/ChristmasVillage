@@ -7,10 +7,13 @@ namespace
 {
 const uint8_t lcdColumns = 16;
 const uint8_t lcdRows = 2;
+const uint32_t faceFrameIntervalMs = 500;
 
 LiquidCrystal_I2C *lcd = nullptr;
 bool lastDark = false;
 bool hasRendered = false;
+uint32_t lastFaceFrame = 0;
+uint8_t faceFrame = 0;
 
 uint8_t findLcdAddress()
 {
@@ -61,6 +64,17 @@ void printPaddedLine(uint8_t row, const char *text)
         column++;
     }
 }
+
+void printNightText()
+{
+    lcd->setCursor(0, 0);
+    lcd->print(F("X-Mas    ("));
+    lcd->print((faceFrame == 2u) ? '-' : '^');
+    lcd->print((faceFrame == 1u) ? 'O' : (faceFrame >= 2u ? '.' : 'o'));
+    lcd->print((faceFrame == 2u) ? '-' : '^');
+    lcd->print(')');
+    printPaddedLine(1, "Hamster Village!");
+}
 } // namespace
 
 void LcdDisplay::begin()
@@ -85,18 +99,13 @@ void LcdDisplay::begin()
     }
     Serial.println(lcdAddress, HEX);
 
-    setNightText();
+    faceFrame = 0;
+    printNightText();
     lastDark = false;
-    hasRendered = true;
+    hasRendered = false;
 }
 
-void LcdDisplay::setNightText()
-{
-    printPaddedLine(0, "X-Mas    (^o^)");
-    printPaddedLine(1, "Hamster Village!");
-}
-
-void LcdDisplay::update(bool dark)
+void LcdDisplay::update(uint32_t now, bool dark)
 {
     if (lcd == nullptr)
     {
@@ -104,13 +113,21 @@ void LcdDisplay::update(bool dark)
     }
     if (hasRendered && dark == lastDark)
     {
+        if (dark && static_cast<uint32_t>(now - lastFaceFrame) >= faceFrameIntervalMs)
+        {
+            lastFaceFrame = now;
+            faceFrame = static_cast<uint8_t>((faceFrame + 1u) % 4u);
+            printNightText();
+        }
         return;
     }
 
     if (dark)
     {
         lcd->backlight();
-        setNightText();
+        faceFrame = 0;
+        lastFaceFrame = now;
+        printNightText();
     }
     else
     {
