@@ -22,18 +22,17 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 
 ## List of Arduino Components and Sensors
 
-| **Component**                  | **Quantity / connection**            | **Purpose**                                                                                          |
-| ------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| Arduino Uno R3                 | 1 board                              | Central controller; runs the Arduino C++ firmware.                                                   |
-| Light-dependent resistor (LDR) | 1, A0                                | Detects changes in ambient light through a voltage divider.                                          |
-| Fixed divider resistor         | 1, installed value unconfirmed       | Completes the LDR voltage divider; the diagram shows 10 kΩ as a reference value.                     |
-| LEDs                           | 26 intended, on 11 GPIO channels     | Decorative lighting for both houses, gazebo, and tree.                                               |
-| Series resistors               | 34 total in supplied wiring diagram  | Limit LED current; diagram specifies 4×100 Ω, 10×220 Ω, 10×1 kΩ, and 10×2 kΩ across 26 LED branches. |
-| DFR0063 16 × 2 I²C LCD         | 1, A4/A5                             | Displays an animated festive greeting in night mode.                                                 |
-| Passive buzzer                 | 1, D8                                | Produces melodies using tone frequencies.                                                            |
-| Breadboard and jumper wires    | As required                          | Connect the controller, sensor, and output branches.                                                 |
-| Power source                   | 9 V battery visible; USB alternative | Supplies the Uno through an appropriate power input.                                                 |
-| Servo motor (optional)         | D9 reserved                          | Firmware module exists, but initialization and updates are disabled.                                 |
+| **Component**                  | **Quantity / connection**           | **Purpose**                                                                |
+| ------------------------------ | ----------------------------------- | -------------------------------------------------------------------------- |
+| Arduino Uno R3                 | 1 board                             | Central controller; runs the Arduino C++ firmware.                         |
+| Light-dependent resistor (LDR) | 1, A0                               | Detects changes in ambient light through a voltage divider.                |
+| Fixed divider resistor         | 1, 10 kΩ                            | Completes the LDR voltage divider, as shown in the wiring diagram.         |
+| LEDs                           | 26 intended, on 11 GPIO channels    | Decorative lighting for both houses, gazebo, and tree.                     |
+| Series resistors               | 34 total in supplied wiring diagram | Limit LED current; 4×100 Ω, 10×220 Ω, 10×1 kΩ, and 10×2 kΩ across 26 LEDs. |
+| DFR0063 16 × 2 I²C LCD         | 1, A4/A5                            | Displays an animated festive greeting in night mode.                       |
+| Passive buzzer                 | 1, D8                               | Produces melodies using tone frequencies.                                  |
+| Breadboard and jumper wires    | As required                         | Connect the controller, sensor, and output branches.                       |
+| Power source                   | 9 V battery; USB alternative        | Supplies the Uno through an appropriate power input.                       |
 
 ### LED group allocation
 
