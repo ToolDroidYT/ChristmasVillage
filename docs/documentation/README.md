@@ -2,13 +2,7 @@
 
 **Arduino-Based Interactive Christmas Village**
 
-Final Project Documentation
-
-## 1. Project Title
-
-HamsterVille
-
-## 2. Project Description
+## Project Description
 
 HamsterVille is a miniature Christmas village that combines handcrafted architecture, landscaping, and Arduino-controlled electronics. The model features two wooden houses, a gazebo, a central decorated Christmas tree, pathways, artificial plants, miniature presents, and hamster figures.
 
@@ -16,7 +10,7 @@ An Arduino Uno reads ambient light through a light-dependent resistor (LDR). Whe
 
 The village uses independent lighting channels for the houses, gazebo, and Christmas tree. The firmware manages timed patterns and gradual flicker transitions without blocking the main control loop, allowing the sensor, lights, display, and sound to operate together.
 
-## 3. Objectives of the Project
+## Objectives of the Project
 
 - Design and construct an attractive miniature Christmas village using accessible craft materials and integrated electronics.
 - Implement an automatic day-and-night mode using ambient-light detection with an LDR.
@@ -26,22 +20,22 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 
 **Project scope:** Automatic lighting, sound, and display are implemented in the current firmware. Motorized movement is outside the demonstrated scope because the servo feature is disabled.
 
-## 4. List of Arduino Components and Sensors
+## List of Arduino Components and Sensors
 
 The following inventory is reconstructed from the firmware, its wiring notes, and the development photographs.
 
-| **Component**                  | **Quantity / connection**            | **Purpose**                                                                                       |
-| ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Arduino Uno R3                 | 1 board                              | Central controller; runs the Arduino C++ firmware.                                                |
-| Light-dependent resistor (LDR) | 1, A0                                | Detects changes in ambient light through a voltage divider.                                       |
-| Fixed divider resistor         | 1, installed value unconfirmed       | Completes the LDR voltage divider; the diagram shows 10 kΩ as a reference value.                  |
-| LEDs                           | 26 intended, on 11 GPIO channels     | Decorative lighting for both houses, gazebo, and tree.                                            |
+| **Component**                  | **Quantity / connection**            | **Purpose**                                                                                          |
+| ------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Arduino Uno R3                 | 1 board                              | Central controller; runs the Arduino C++ firmware.                                                   |
+| Light-dependent resistor (LDR) | 1, A0                                | Detects changes in ambient light through a voltage divider.                                          |
+| Fixed divider resistor         | 1, installed value unconfirmed       | Completes the LDR voltage divider; the diagram shows 10 kΩ as a reference value.                     |
+| LEDs                           | 26 intended, on 11 GPIO channels     | Decorative lighting for both houses, gazebo, and tree.                                               |
 | Series resistors               | 34 total in supplied wiring diagram  | Limit LED current; diagram specifies 4×100 Ω, 10×220 Ω, 10×1 kΩ, and 10×2 kΩ across 26 LED branches. |
-| DFR0063 16 × 2 I²C LCD         | 1, A4/A5                             | Displays an animated festive greeting in night mode.                                              |
-| Passive buzzer                 | 1, D8                                | Produces melodies using tone frequencies.                                                         |
-| Breadboard and jumper wires    | As required                          | Connect the controller, sensor, and output branches.                                              |
-| Power source                   | 9 V battery visible; USB alternative | Supplies the Uno through an appropriate power input.                                              |
-| Servo motor (optional)         | D9 reserved                          | Firmware module exists, but initialization and updates are disabled.                              |
+| DFR0063 16 × 2 I²C LCD         | 1, A4/A5                             | Displays an animated festive greeting in night mode.                                                 |
+| Passive buzzer                 | 1, D8                                | Produces melodies using tone frequencies.                                                            |
+| Breadboard and jumper wires    | As required                          | Connect the controller, sensor, and output branches.                                                 |
+| Power source                   | 9 V battery visible; USB alternative | Supplies the Uno through an appropriate power input.                                                 |
+| Servo motor (optional)         | D9 reserved                          | Firmware module exists, but initialization and updates are disabled.                                 |
 
 ### LED group allocation
 
@@ -54,7 +48,7 @@ The following inventory is reconstructed from the firmware, its wiring notes, an
 
 **Firmware basis:** [LED source and behavior](../../src/leds/README.md) and the [complete wiring notes](../WIRING.md). The design uses direct GPIO control; no 74HC595 is required. The LED counts describe the intended assembly; actual wiring and current draw have not been measured here.
 
-## 5. Circuit Diagram
+## Circuit Diagram
 
 The pictorial wiring diagram shows the Arduino Uno R3, every LED branch, the light sensor voltage divider, the LCD, passive buzzer, USB power input, and common ground. It reflects the supplied LED wiring: no IC or extra capacitor, with resistor values matched to the reported inventory. Pin labels follow the current Uno firmware. Wire bridges represent crossings without an electrical connection.
 
@@ -70,7 +64,7 @@ The Uno operates at 5 V logic. Use USB or the appropriate barrel-jack input for 
 
 Reference: [Arduino Uno Rev3 technical specifications](https://store.arduino.cc/products/arduino-uno-rev3).
 
-## 6. Explanation of Each Sensor and Its Function
+## Explanation of Each Sensor and Its Function
 
 ### Light-dependent resistor (LDR)
 
@@ -88,7 +82,7 @@ The Arduino samples the LDR once during setup and then at most once every 50 ms 
 
 House LEDs provide steady illumination, while the gazebo and tree cycle through steady, chase or spiral, alternating or blinking, and randomized patterns. The buzzer plays Christmas tunes and the LCD displays “X-Mas” and “Hamster Village!” with an animated face. These are output devices, not sensors.
 
-## 7. Arduino Source Code
+## Arduino Source Code
 
 The complete source code is maintained in the GitHub repository rather than reproduced in this document.
 
@@ -98,7 +92,7 @@ Firmware reference: the current `src/` files in this repository. Arduino C++ via
 
 Source organization: `main.cpp` coordinates the subsystem modules; `light_sensor/` determines day/night mode; `leds/` handles light patterns; `buzzer/` schedules melodies; `display/` manages the LCD; and `servo/` contains disabled motor control.
 
-## 8. Pictures of the Development Process
+## Pictures of the Development Process
 
 ### Stage 1: Structural Construction and Initial Arrangement
 
@@ -144,7 +138,7 @@ The independently wired lighting groups allow separate control of the houses, ga
 
 The photographs show illumination during assembly, before the remaining details were secured.
 
-## 9. Testing Results
+## Testing Results
 
 The assembled village was demonstrated in a low-light setting to inspect its decorative lighting and the display backlight. The image shows the illuminated houses, gazebo, and central Christmas tree.
 
@@ -164,7 +158,7 @@ _Figure 9. Low-light demonstration of HamsterVille with the village lighting and
 
 For repeatable verification, cover and uncover the LDR, inspect the lights and LCD, listen for the buzzer, and confirm stable threshold transitions.
 
-## 10. Conclusion
+## Conclusion
 
 HamsterVille successfully integrates a handmade Christmas village with an Arduino-based lighting and control system. The assembled prototype demonstrates the visual outcome of combining structural model-making and electronic automation: illuminated houses, a decorative gazebo, a central Christmas tree, and an active LCD backlight.
 
