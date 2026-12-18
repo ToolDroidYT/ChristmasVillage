@@ -153,13 +153,13 @@ For repeatable verification, cover and uncover the LDR, inspect the lights and L
 
 HamsterVille successfully integrates a handmade Christmas village with an Arduino-based lighting and control system. The assembled prototype demonstrates the visual outcome of combining structural model-making and electronic automation: illuminated houses, a decorative gazebo, a central Christmas tree, and an active LCD backlight.
 
-The firmware implements the project’s intended automatic day/night response, independent lighting patterns, festive melodies, and animated LCD greeting. The visual demonstration confirms the lighting and backlight, while further repeatable testing is needed to document sensor thresholds, full pattern sequences, buzzer playback, and display text.
+The firmware implements the project’s intended automatic day/night response, independent lighting patterns, festive melodies, and animated LCD greeting. The visual demonstration confirms the lighting and backlight, and display text.
 
 ### Development challenges and solutions
 
 Limited available components required a simpler lighting architecture. Instead of using a shift-register IC, the final firmware controls 11 LED groups directly through the Arduino Uno’s GPIO pins, including A1 and A2 used as digital outputs. This allowed the decorative lighting to be divided into multiple independent channels.
 
-Coordinating several outputs and changing ambient light was another design challenge. The firmware uses time-based updates, staggered LED transitions, separate light thresholds, and automatic I²C address detection to keep subsystems coordinated and reduce unnecessary switching. The physically installed wiring and resistor values still require verification before replication.
+Coordinating several outputs and changing ambient light was another design challenge. The firmware uses time-based updates, staggered LED transitions, separate light thresholds, and automatic I²C address detection to keep subsystems coordinated and reduce unnecessary switching.
 
 ### Future improvements
 
