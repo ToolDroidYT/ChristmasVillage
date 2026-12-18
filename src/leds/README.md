@@ -1,24 +1,7 @@
-# No-IC LED wiring
+# Village LED controller
 
-The LED groups use Arduino Uno GPIO directly; no 74HC595 is required. All
-groups are active HIGH and share GND. Use a series resistor for each LED
-branch.
+The 11 active-HIGH output channels connect directly to Uno pins: house D12/D11, gazebo D10/D7/D6/D5, and tree D4/D3/D2/A1/A2. There is no 74HC595. See [the wiring guide](../../docs/WIRING.md) for the LED count on each channel, resistor placement, power limits, and the remaining module pins.
 
-| LED group | GPIO | LEDs |
-| --- | --- | ---: |
-| House 1 | D12 | 2 |
-| House 2 | D11 | 1 |
-| Gazebo 1–4 | D10, D7, D6, D5 | 2 each |
-| Tree 1–5 | D4, D3, D2, A1, A2 | 3 each |
+`leds.cpp` coordinates day/night transitions. When darkness is detected, it flickers channels on in order: house, gazebo, then tree. Daylight reverses that order. Transitions take about 2.7 seconds; a change in light during a transition starts from the current output state. Once the night transition finishes, house channels remain on. Gazebo channels cycle through steady, chase, alternating, and random-pair patterns; tree channels cycle through steady, blink, spiral, and random patterns. Pattern timing starts after the power-up transition.
 
-The light sensor remains on A0, buzzer on D8, LCD SDA/SCL on A4/A5, and the
-disabled servo is assigned D9. In daylight the LEDs are off. In darkness the
-houses stay on while gazebo groups chase and tree groups alternate.
-
-The supplied wiring notes call for 220 Ω, 100 Ω, 1 kΩ, and 2 kΩ resistors
-depending on the LED branch. Confirm each branch and current limits against
-the actual LEDs and wiring before powering the circuit.
-
-Firmware is split by LED group: `house.cpp` controls the house lights,
-`christmas_tree.cpp` controls tree patterns, and `gazebo.cpp` controls gazebo
-patterns. `leds.cpp` coordinates their shared day/night enable state.
+The LED groups are implemented in `house.cpp`, `gazebo.cpp`, and `christmas_tree.cpp`. Each channel switches all its attached LED branches together. Every LED branch requires its own series resistor; the intended LED counts do not establish that a direct GPIO connection is within the Uno's electrical limits.

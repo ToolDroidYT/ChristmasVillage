@@ -20,7 +20,7 @@ Run from the repo root. PlatformIO Core (`pio`) must be installed.
 ## Conventions
 
 - `platformio.ini` is the source of truth for the only environment (`uno`), monitor speed, and libraries. All scripts pass `-e uno`.
-- Add Arduino libraries to `lib_deps` in `platformio.ini`, never `package.json`. Current dependency: `marcoschwartz/LiquidCrystal_I2C` (I2C LCD, pulls in `Wire`).
+- Add Arduino libraries to `lib_deps` in `platformio.ini`, never `package.json`. Current dependencies: `marcoschwartz/LiquidCrystal_I2C` (I2C LCD, pulls in `Wire`) and `arduino-libraries/Servo` (used by the currently inactive servo module).
 - `.vscode/c_cpp_properties.json` and `.vscode/launch.json` are auto-generated; change `platformio.ini` instead of hand-editing them.
 - `src/` compiles automatically; use `include/` for project headers and `lib/` for local libraries.
 - Keep AVR limits in mind: avoid large buffers and heap allocation. `.pio/` is generated and gitignored.

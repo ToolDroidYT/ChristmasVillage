@@ -1,18 +1,5 @@
-# DFR0063 LCD
+# 16×2 I2C LCD
 
-The 16x2 DFR0063 display uses I2C on the Uno:
+Connect LCD VCC to Uno 5V, GND to GND, SDA to A4, and SCL to A5. The firmware scans the I2C bus at startup and prints responding addresses at 9600 baud. It prefers the first address in `0x20`–`0x27`; otherwise it uses the first responding device. If no device responds, it skips LCD initialization while the rest of the village continues running.
 
-| DFR0063 | Arduino Uno |
-| ------- | ----------- |
-| VCC     | 5V          |
-| GND     | GND         |
-| SDA     | A4 (SDA)    |
-| SCL     | A5 (SCL)    |
-
-At startup, the firmware scans the I2C bus and prefers addresses `0x20`–`0x27`,
-the DFR0063 range. It prints detected addresses and the selected LCD address to
-the serial monitor at 9600 baud. The factory address is `0x20` (all address
-jumpers connected).
-
-The display shows the project name and whether the light sensor has enabled
-night mode.
+At night, the backlight turns on and the first line displays an animated `X-Mas` face (updated every 500 ms); the second line reads `Hamster Village!`. During the day, both lines are cleared and the backlight turns off. The module is configured for 16 columns and 2 rows. For the full connection and bring-up notes, see [the wiring guide](../../docs/WIRING.md).
