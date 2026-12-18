@@ -92,7 +92,7 @@ void LcdDisplay::begin()
 
 void LcdDisplay::setNightText()
 {
-    printPaddedLine(0, "X-Mas  (^o^)");
+    printPaddedLine(0, "X-Mas    (^o^)");
     printPaddedLine(1, "Hamster Village!");
 }
 
