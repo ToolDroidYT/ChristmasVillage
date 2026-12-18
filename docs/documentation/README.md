@@ -43,8 +43,6 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 | Christmas tree (5 groups) | D4, D3, D2, A1, A2 (3 each)  | 15       |
 | Total                     | 11 independent GPIO channels | 26       |
 
-**Firmware basis:** [LED source and behavior](../../src/leds/README.md) and the [complete wiring notes](../WIRING.md). The design uses direct GPIO control; no 74HC595 is required. The LED counts describe the intended assembly; actual wiring and current draw have not been measured here.
-
 ## Circuit Diagram
 
 The pictorial wiring diagram shows the Arduino Uno R3, every LED branch, the light sensor voltage divider, the LCD, passive buzzer, USB power input, and common ground. It reflects the supplied LED wiring: no IC or extra capacitor, with resistor values matched to the reported inventory. Pin labels follow the current Uno firmware. Wire bridges represent crossings without an electrical connection.
