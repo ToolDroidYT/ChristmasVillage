@@ -85,10 +85,15 @@ void LcdDisplay::begin()
     }
     Serial.println(lcdAddress, HEX);
 
-    printPaddedLine(0, "X-Mas  [>_<]");
-    printPaddedLine(1, "Hamster Village!");
+    setNightText();
     lastDark = false;
     hasRendered = true;
+}
+
+void LcdDisplay::setNightText()
+{
+    printPaddedLine(0, "X-Mas  (^o^)");
+    printPaddedLine(1, "Hamster Village!");
 }
 
 void LcdDisplay::update(bool dark)
@@ -100,6 +105,18 @@ void LcdDisplay::update(bool dark)
     if (hasRendered && dark == lastDark)
     {
         return;
+    }
+
+    if (dark)
+    {
+        lcd->backlight();
+        setNightText();
+    }
+    else
+    {
+        lcd->noBacklight();
+        printPaddedLine(0, "");
+        printPaddedLine(1, "");
     }
 
     lastDark = dark;

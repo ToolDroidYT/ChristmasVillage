@@ -5,5 +5,6 @@
 namespace LcdDisplay
 {
 void begin();
+void setNightText();
 void update(bool dark);
 } // namespace LcdDisplay
