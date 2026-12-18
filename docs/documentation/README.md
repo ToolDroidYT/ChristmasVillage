@@ -34,9 +34,9 @@ The following inventory is reconstructed from the firmware, its wiring notes, an
 | ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Arduino Uno R3                 | 1 board                              | Central controller; runs the Arduino C++ firmware.                                                |
 | Light-dependent resistor (LDR) | 1, A0                                | Detects changes in ambient light through a voltage divider.                                       |
-| Fixed divider resistor         | 1, value unconfirmed                 | Completes the LDR voltage divider.                                                                |
-| LEDs                           | 26 in 11 groups                      | Decorative lighting for both houses, gazebo, and tree.                                            |
-| Series resistors               | One per LED branch (26 in diagram)   | Limit LED current; wiring notes list 100 Ω, 220 Ω, 1 kΩ, and 2 kΩ. Actual mapping is unconfirmed. |
+| Fixed divider resistor         | 1, installed value unconfirmed       | Completes the LDR voltage divider; the diagram shows 10 kΩ as a reference value.                  |
+| LEDs                           | 26 intended, on 11 GPIO channels     | Decorative lighting for both houses, gazebo, and tree.                                            |
+| Series resistors               | 34 total in supplied wiring diagram  | Limit LED current; diagram specifies 4×100 Ω, 10×220 Ω, 10×1 kΩ, and 10×2 kΩ across 26 LED branches. |
 | DFR0063 16 × 2 I²C LCD         | 1, A4/A5                             | Displays an animated festive greeting in night mode.                                              |
 | Passive buzzer                 | 1, D8                                | Produces melodies using tone frequencies.                                                         |
 | Breadboard and jumper wires    | As required                          | Connect the controller, sensor, and output branches.                                              |
@@ -47,16 +47,16 @@ The following inventory is reconstructed from the firmware, its wiring notes, an
 
 | **Structure**             | **Arduino pins**             | **LEDs** |
 | ------------------------- | ---------------------------- | -------- |
-| House 1 / House 2         | D12 (2), D11 (1)             | 3        |
+| House channels            | D12 (2), D11 (1)             | 3        |
 | Gazebo (4 groups)         | D10, D7, D6, D5 (2 each)     | 8        |
 | Christmas tree (5 groups) | D4, D3, D2, A1, A2 (3 each)  | 15       |
 | Total                     | 11 independent GPIO channels | 26       |
 
-**Firmware basis:** [LED wiring notes and pin assignments](https://github.com/ToolDroidYT/ChristmasVillage/tree/main/src/leds). The design uses direct GPIO control; no 74HC595 is required.
+**Firmware basis:** [LED source and behavior](../../src/leds/README.md) and the [complete wiring notes](../WIRING.md). The design uses direct GPIO control; no 74HC595 is required. The LED counts describe the intended assembly; actual wiring and current draw have not been measured here.
 
 ## 5. Circuit Diagram
 
-The pictorial wiring diagram shows the Arduino Uno R3, every LED branch, the light sensor voltage divider, the LCD, passive buzzer, USB power input, and common ground. Pin labels follow the current Uno firmware. Wire bridges represent crossings without an electrical connection.
+The pictorial wiring diagram shows the Arduino Uno R3, every LED branch, the light sensor voltage divider, the LCD, passive buzzer, USB power input, and common ground. It reflects the supplied LED wiring: no IC or extra capacitor, with resistor values matched to the reported inventory. Pin labels follow the current Uno firmware. Wire bridges represent crossings without an electrical connection.
 
 ![circuit diagram](images/circuit-diagram.png)
 
@@ -64,7 +64,7 @@ _Figure 1. HamsterVille complete pictorial wiring diagram with all active compon
 
 [Editable SVG circuit diagram](images/circuit-diagram.svg).
 
-Each parallel LED branch needs a current-limiting resistor. Verify the installed resistances and summed currents before rebuilding. Arduino specifies 20 mA per I/O pin; also check port and total MCU limits. Use external drivers if necessary.
+Each parallel LED branch has its own current-limiting resistor in the supplied diagram. It assigns the 34 reported resistors as series chains across 26 branches; verify the physical wiring and summed currents before rebuilding. Arduino specifies 20 mA per I/O pin; also check port and total MCU limits. Use external drivers if necessary.
 
 The Uno operates at 5 V logic. Use USB or the appropriate barrel-jack input for power; never connect a 9 V battery directly to the 5 V rail.
 
@@ -76,7 +76,7 @@ Reference: [Arduino Uno Rev3 technical specifications](https://store.arduino.cc/
 
 The LDR is the only active sensor in the current firmware. Its resistance decreases as ambient light increases. Connected to 5 V with a fixed resistor to GND, it forms a voltage divider whose midpoint is read by analog pin A0. A lower reading indicates a darker environment; a higher reading indicates a brighter environment.
 
-The Arduino samples the LDR every 50 ms using its 10-bit analog-to-digital converter (0–1023). Two thresholds provide hysteresis, reducing rapid switching near the decision boundary.
+The Arduino samples the LDR once during setup and then at most once every 50 ms in the main loop using its 10-bit analog-to-digital converter (0–1023). Two thresholds provide hysteresis, reducing rapid switching near the decision boundary.
 
 | **Raw ADC reading / condition** | **System response**                                                                                                   |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -94,7 +94,7 @@ The complete source code is maintained in the GitHub repository rather than repr
 
 [https://github.com/ToolDroidYT/ChristmasVillage/tree/main/src](https://github.com/ToolDroidYT/ChristmasVillage/tree/main/src)
 
-Firmware reference: main branch, commit 71f623459213 (18 December 2026). Arduino C++ via PlatformIO, Uno target, 9600 baud serial monitor. Repository access may be required.
+Firmware reference: the current `src/` files in this repository. Arduino C++ via PlatformIO, Uno target, 9600 baud serial monitor.
 
 Source organization: `main.cpp` coordinates the subsystem modules; `light_sensor/` determines day/night mode; `leds/` handles light patterns; `buzzer/` schedules melodies; `display/` manages the LCD; and `servo/` contains disabled motor control.
 
