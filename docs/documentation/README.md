@@ -22,8 +22,6 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 
 ## List of Arduino Components and Sensors
 
-The following inventory is reconstructed from the firmware, its wiring notes, and the development photographs.
-
 | **Component**                  | **Quantity / connection**            | **Purpose**                                                                                          |
 | ------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Arduino Uno R3                 | 1 board                              | Central controller; runs the Arduino C++ firmware.                                                   |
