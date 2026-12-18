@@ -16,13 +16,28 @@ constexpr uint32_t randomPairsDurationMs = 6000;
 constexpr uint32_t spiralSlowFrameMs = 700;
 constexpr uint32_t spiralFastFrameMs = 120;
 constexpr uint32_t randomPairMs = 900;
+constexpr uint32_t treeBlinkFrameMs = 500;
+constexpr uint32_t treeSpiralSlowFrameMs = 900;
+constexpr uint32_t treeSpiralFastFrameMs = 120;
+constexpr uint32_t treeRandomMinMs = 400;
+constexpr uint32_t treeRandomMaxMs = 1200;
+constexpr uint32_t treeModeMinMs = 8000;
+constexpr uint32_t treeModeMaxMs = 15000;
 bool wasDark = false;
 uint32_t lastFrame = 0;
 uint32_t lastModeChange = 0;
 uint32_t lastRandomPair = 0;
+uint32_t lastTreeModeChange = 0;
+uint32_t treeModeDuration = treeModeMinMs;
+uint32_t lastTreeFrame = 0;
+uint32_t lastTreeRandomChange = 0;
+uint32_t treeRandomInterval = treeRandomMinMs;
 uint8_t frame = 0;
+uint8_t treeFrame = 0;
 uint8_t gazeboMode = 0;
+uint8_t treeMode = 0;
 uint8_t randomPairMask = 0;
+uint8_t treeRandomMask = 0;
 
 uint32_t currentModeDuration() {
     switch (static_cast<Leds::GazeboMode>(gazeboMode)) {
@@ -52,6 +67,24 @@ uint32_t currentFrameInterval(uint32_t now) {
     }
     const uint32_t returnElapsed = elapsed - halfDuration;
     return spiralFastFrameMs + (speedRange * returnElapsed / halfDuration);
+}
+
+uint32_t currentTreeFrameInterval(uint32_t now) {
+    if (treeMode == static_cast<uint8_t>(Leds::TreeMode::Blinking)) {
+        return treeBlinkFrameMs;
+    }
+    if (treeMode != static_cast<uint8_t>(Leds::TreeMode::Spiral)) {
+        return frameMs;
+    }
+
+    const uint32_t elapsed = static_cast<uint32_t>(now - lastTreeModeChange);
+    const uint32_t halfDuration = treeModeDuration / 2u;
+    const uint32_t speedRange = treeSpiralSlowFrameMs - treeSpiralFastFrameMs;
+    if (elapsed < halfDuration) {
+        return treeSpiralSlowFrameMs - (speedRange * elapsed / halfDuration);
+    }
+    const uint32_t returnElapsed = elapsed - halfDuration;
+    return treeSpiralFastFrameMs + (speedRange * returnElapsed / halfDuration);
 }
 
 template <size_t N>
@@ -101,8 +134,22 @@ void render() {
         break;
     }
     setMask(gazeboPins, gazeboMask);
-    // Five tree groups alternate (3 LEDs per group).
-    setMask(treePins, (frame & 1u) ? 0b01010 : 0b10101);
+    uint8_t treeMask = 0;
+    switch (static_cast<Leds::TreeMode>(treeMode)) {
+    case Leds::TreeMode::SteadyOn:
+        treeMask = 0b11111;
+        break;
+    case Leds::TreeMode::Blinking:
+        treeMask = (treeFrame & 1u) ? 0b11111 : 0;
+        break;
+    case Leds::TreeMode::Spiral:
+        treeMask = static_cast<uint8_t>(1u << (treeFrame % 5u));
+        break;
+    case Leds::TreeMode::RandomColors:
+        treeMask = treeRandomMask;
+        break;
+    }
+    setMask(treePins, treeMask);
 }
 
 } // namespace
@@ -115,9 +162,17 @@ void Leds::begin() {
     lastFrame = 0;
     lastModeChange = 0;
     lastRandomPair = 0;
+    lastTreeModeChange = 0;
+    treeModeDuration = treeModeMinMs;
+    lastTreeFrame = 0;
+    lastTreeRandomChange = 0;
+    treeRandomInterval = treeRandomMinMs;
     frame = 0;
+    treeFrame = 0;
     gazeboMode = 0;
+    treeMode = 0;
     randomPairMask = 0b0101;
+    treeRandomMask = 0b10101;
     randomSeed(analogRead(A0) ^ micros());
 }
 
@@ -132,11 +187,40 @@ void Leds::update(uint32_t now, bool dark) {
         lastFrame = now;
         lastModeChange = now;
         lastRandomPair = now;
+        lastTreeModeChange = now;
+        treeModeDuration = static_cast<uint32_t>(random(treeModeMinMs, treeModeMaxMs + 1u));
+        lastTreeFrame = now;
+        lastTreeRandomChange = now;
+        treeRandomInterval = static_cast<uint32_t>(random(treeRandomMinMs, treeRandomMaxMs + 1u));
         frame = 0;
+        treeFrame = 0;
         gazeboMode = 0;
+        treeMode = 0;
         randomPairMask = static_cast<uint8_t>(random(1, 16));
+        treeRandomMask = static_cast<uint8_t>(random(1, 32));
         render();
         return;
+    }
+
+    if (animate && static_cast<uint32_t>(now - lastTreeModeChange) >= treeModeDuration) {
+        lastTreeModeChange = now;
+        treeMode = static_cast<uint8_t>((treeMode + 1u) % 4u);
+        treeModeDuration = static_cast<uint32_t>(random(treeModeMinMs, treeModeMaxMs + 1u));
+        treeFrame = 0;
+        lastTreeFrame = now;
+        lastTreeRandomChange = now;
+        treeRandomInterval = static_cast<uint32_t>(random(treeRandomMinMs, treeRandomMaxMs + 1u));
+        treeRandomMask = static_cast<uint8_t>(random(1, 32));
+        render();
+    }
+
+    if (animate && treeMode == static_cast<uint8_t>(Leds::TreeMode::RandomColors) &&
+        static_cast<uint32_t>(now - lastTreeRandomChange) >=
+            treeRandomInterval) {
+        lastTreeRandomChange = now;
+        treeRandomInterval = static_cast<uint32_t>(random(treeRandomMinMs, treeRandomMaxMs + 1u));
+        treeRandomMask = static_cast<uint8_t>(random(1, 32));
+        render();
     }
     if (animate && static_cast<uint32_t>(now - lastModeChange) >= currentModeDuration()) {
         lastModeChange = now;
@@ -156,6 +240,12 @@ void Leds::update(uint32_t now, bool dark) {
     if (animate && static_cast<uint32_t>(now - lastFrame) >= currentFrameInterval(now)) {
         lastFrame = now;
         frame = static_cast<uint8_t>((frame + 1u) % 4u);
+        render();
+    }
+    if (animate && static_cast<uint32_t>(now - lastTreeFrame) >= currentTreeFrameInterval(now)) {
+        lastTreeFrame = now;
+        const uint8_t frameCount = treeMode == static_cast<uint8_t>(Leds::TreeMode::Blinking) ? 2u : 5u;
+        treeFrame = static_cast<uint8_t>((treeFrame + 1u) % frameCount);
         render();
     }
 }
