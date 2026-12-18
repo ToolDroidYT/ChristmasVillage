@@ -18,7 +18,7 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 - Provide an interactive experience through Christmas melodies and a 16×2 character LCD greeting.
 - Apply Arduino programming, circuit assembly, wiring organization, and functional testing to integrate hardware and software into a working prototype.
 
-**Project scope:** Automatic lighting, sound, and display are implemented in the current firmware. Motorized movement is outside the demonstrated scope because the servo feature is disabled.
+**Project scope:** Automatic lighting, sound, and display are implemented in the current firmware.
 
 ## List of Arduino Components and Sensors
 
