@@ -47,11 +47,9 @@ The village uses independent lighting channels for the houses, gazebo, and Chris
 
 The pictorial wiring diagram shows the Arduino Uno R3, every LED branch, the light sensor voltage divider, the LCD, passive buzzer, USB power input, and common ground. It reflects the supplied LED wiring: no IC or extra capacitor, with resistor values matched to the reported inventory. Pin labels follow the current Uno firmware. Wire bridges represent crossings without an electrical connection.
 
-![circuit diagram](images/circuit-diagram.png)
+![circuit diagram](images/circuit-diagram.svg)
 
 _Figure 1. HamsterVille complete pictorial wiring diagram with all active component connections._
-
-[Editable SVG circuit diagram](images/circuit-diagram.svg).
 
 Each parallel LED branch has its own current-limiting resistor in the supplied diagram. It assigns the 34 reported resistors as series chains across 26 branches; verify the physical wiring and summed currents before rebuilding. Arduino specifies 20 mA per I/O pin; also check port and total MCU limits. Use external drivers if necessary.
 
