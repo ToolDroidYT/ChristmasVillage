@@ -127,6 +127,16 @@ void ChristmasTree::setEnabled(bool isEnabled, uint32_t now)
     render();
 }
 
+void ChristmasTree::setPowerMask(uint8_t mask)
+{
+    setMask(mask);
+}
+
+uint8_t ChristmasTree::getPowerMask()
+{
+    return enabled ? currentMask() : 0;
+}
+
 void ChristmasTree::update(uint32_t now)
 {
     if (!enabled)

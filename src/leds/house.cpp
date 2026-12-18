@@ -18,8 +18,18 @@ void House::begin()
 
 void House::setOn(bool on)
 {
-    for (uint8_t pin : pins)
+    setPowerMask(on ? 0b11 : 0);
+}
+
+void House::setPowerMask(uint8_t mask)
+{
+    for (uint8_t i = 0; i < sizeof(pins); ++i)
     {
-        digitalWrite(pin, on ? HIGH : LOW);
+        digitalWrite(pins[i], (mask & (1u << i)) ? HIGH : LOW);
     }
+}
+
+uint8_t House::getPowerMask()
+{
+    return 0b11;
 }

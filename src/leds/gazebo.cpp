@@ -129,6 +129,16 @@ void Gazebo::setEnabled(bool isEnabled, uint32_t now)
     render();
 }
 
+void Gazebo::setPowerMask(uint8_t mask)
+{
+    setMask(mask);
+}
+
+uint8_t Gazebo::getPowerMask()
+{
+    return enabled ? currentMask() : 0;
+}
+
 void Gazebo::update(uint32_t now)
 {
     if (!enabled)
