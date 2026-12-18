@@ -10,6 +10,7 @@ constexpr uint8_t treePins[] = {4, 3, 2, A1, A2};
 constexpr bool animate = true; // false = all LEDs steady when dark
 constexpr uint32_t frameMs = 250;
 constexpr uint32_t modeDurationMs = 5000;
+constexpr uint32_t spiralModeDurationMs = 10000;
 constexpr uint32_t spiralSlowFrameMs = 700;
 constexpr uint32_t spiralFastFrameMs = 120;
 constexpr uint32_t randomPairMs = 900;
@@ -21,6 +22,12 @@ uint8_t frame = 0;
 uint8_t gazeboMode = 0;
 uint8_t randomPairMask = 0;
 
+uint32_t currentModeDuration() {
+    return gazeboMode == static_cast<uint8_t>(Leds::GazeboMode::Blinking)
+               ? spiralModeDurationMs
+               : modeDurationMs;
+}
+
 uint32_t currentFrameInterval(uint32_t now) {
     if (gazeboMode != static_cast<uint8_t>(Leds::GazeboMode::Blinking)) {
         return frameMs;
@@ -28,7 +35,7 @@ uint32_t currentFrameInterval(uint32_t now) {
 
     // Ease the spiral from slow to fast, then back to slow across this mode.
     const uint32_t elapsed = static_cast<uint32_t>(now - lastModeChange);
-    const uint32_t halfDuration = modeDurationMs / 2u;
+    const uint32_t halfDuration = spiralModeDurationMs / 2u;
     const uint32_t speedRange = spiralSlowFrameMs - spiralFastFrameMs;
     if (elapsed < halfDuration) {
         return spiralSlowFrameMs - (speedRange * elapsed / halfDuration);
@@ -121,7 +128,7 @@ void Leds::update(uint32_t now, bool dark) {
         render();
         return;
     }
-    if (animate && static_cast<uint32_t>(now - lastModeChange) >= modeDurationMs) {
+    if (animate && static_cast<uint32_t>(now - lastModeChange) >= currentModeDuration()) {
         lastModeChange = now;
         gazeboMode = static_cast<uint8_t>((gazeboMode + 1u) % 4u);
         frame = 0;
