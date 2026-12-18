@@ -166,6 +166,5 @@ Coordinating several outputs and changing ambient light was another design chall
 - Use a stable USB power supply and appropriately rated LED drivers or a dedicated power rail to support additional LEDs with less GPIO load.
 - Secure the breadboard wiring and create a labeled, removable electronics compartment for easier troubleshooting.
 - Record sensor readings, current consumption, timing, and audio during controlled tests to improve the reliability of the documented results.
-- Reintroduce and calibrate the optional servo feature with a suitable power supply, then add controlled movement to selected village elements.
 
 Through the project, the team applied practical skills in microcontroller programming, circuit design, fabrication, and system integration to produce an interactive Christmas-themed prototype.
