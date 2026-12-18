@@ -81,7 +81,7 @@ The complete source code is maintained in the GitHub repository rather than repr
 
 Firmware reference: the current `src/` files in this repository. Arduino C++ via PlatformIO, Uno target, 9600 baud serial monitor.
 
-Source organization: `main.cpp` coordinates the subsystem modules; `light_sensor/` determines day/night mode; `leds/` handles light patterns; `buzzer/` schedules melodies; `display/` manages the LCD; and `servo/` contains disabled motor control.
+Source organization: `main.cpp` coordinates the subsystem modules; `light_sensor/` determines day/night mode; `leds/` handles light patterns; `buzzer/` schedules melodies; and `display/` manages the LCD.
 
 ## Pictures of the Development Process
 
