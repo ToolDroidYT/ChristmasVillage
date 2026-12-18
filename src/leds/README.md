@@ -18,3 +18,7 @@ houses stay on while gazebo groups chase and tree groups alternate.
 The supplied wiring notes call for 220 Ω, 100 Ω, 1 kΩ, and 2 kΩ resistors
 depending on the LED branch. Confirm each branch and current limits against
 the actual LEDs and wiring before powering the circuit.
+
+Firmware is split by LED group: `house.cpp` controls the house lights,
+`christmas_tree.cpp` controls tree patterns, and `gazebo.cpp` controls gazebo
+patterns. `leds.cpp` coordinates their shared day/night enable state.
